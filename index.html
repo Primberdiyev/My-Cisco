@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarmoq 3D — Kompyuter tarmoqlarini vizual o‘rganish</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <a class="brand" href="#/">
+        <span class="logo">
+          <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="7" r="3.2"/><circle cx="6" cy="24" r="3.2"/><circle cx="26" cy="24" r="3.2"/><circle cx="16" cy="18" r="2.4"/><path d="M16 10v6M14.2 19.5 8 22.5M17.8 19.5 24 22.5M9 24h14"/></svg>
+        </span>
+        <span><b>Tarmoq 3D</b><small>Kompyuter tarmoqlari simulyatori</small></span>
+      </a>
+      <div class="search"><input id="search" type="search" placeholder="Mavzuni qidirish…" /></div>
+      <nav id="catalog"></nav>
+      <div class="side-foot">← → qadamlar · bo‘sh joy — avto · sichqoncha — aylantirish</div>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <button id="menu" class="icon" title="Menyu">☰</button>
+        <div class="crumb"><span id="kind" class="kind"></span><div><h1 id="sc-title">Tarmoq 3D</h1><p id="sc-sub"></p></div></div>
+        <div class="tools">
+          <label class="tog" title="Kabel uchlaridagi port nomlari"><input type="checkbox" id="t-ports" /> Portlar</label>
+          <label class="tog" title="Qurilma yozuvlari"><input type="checkbox" id="t-labels" checked /> Yozuvlar</label>
+          <button id="t-panels" class="icon" title="Panellarni yashirish/ko‘rsatish">▤</button>
+          <button id="t-full" class="icon" title="To‘liq ekran">⛶</button>
+        </div>
+      </header>
+
+      <div id="viewport">
+        <div id="caption"></div>
+        <div id="legend"></div>
+        <div id="tip"></div>
+        <div id="devcard"></div>
+
+        <section id="home">
+          <div class="hero">
+            <div class="eyebrow">Kompyuter tarmoqlarini administratorlash</div>
+            <h2>Tarmoq jarayonlarini <em>3D</em>’da ko‘ring</h2>
+            <p>Har bir ma’ruza va amaliy mashg‘ulot — qadamma-qadam jonli simulyatsiya: paketlar kabel bo‘ylab harakatlanadi, jadvallar to‘ladi, CLI buyruqlar yoziladi.</p>
+            <div class="stats"><div><b id="st-l">14</b><span>ma’ruza</span></div><div><b id="st-a">14</b><span>amaliy</span></div><div><b id="st-s">0</b><span>qadam</span></div></div>
+          </div>
+          <div id="home-grid"></div>
+        </section>
+
+        <section id="narr">
+          <div class="narr-card" id="card">
+            <div class="narr-top">
+              <span id="n-step" class="nstep"></span>
+              <h3 id="n-title"></h3>
+              <div class="ctrls">
+                <button id="b-restart" title="Boshidan">⟲</button>
+                <button id="b-prev" class="txt" title="Oldingi (←)">‹ Oldingi</button>
+                <button id="b-play" class="play" title="Avtomatik ijro">▶</button>
+                <button id="b-next" class="txt pri" title="Keyingi (→)">Keyingi ›</button>
+                <select id="speed" title="Animatsiya tezligi">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </div>
+            </div>
+            <div id="n-text" class="ntext"></div>
+            <div id="dots" class="dots"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside id="panels"><div id="panel-list"></div></aside>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
