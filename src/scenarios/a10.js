@@ -36,7 +36,7 @@ const GROUPS = {
   DL_Buh_Modify: { scope: 'DomainLocal', x: -8.6, z: 5.0 },
   DL_Lab_Read: { scope: 'DomainLocal', x: -8.6, z: 7.0 },
 };
-const V_ALL = [[-4, 15, 21], [-3, 0.5, 2.5]];
+const V_ALL = [[-2.5, 18, 24], [-2.5, 0.5, 1.5]];
 const V_CAT = [[-9.5, 9.5, 14.5], [-9.5, 0.6, 3.8]];
 const V_GRP = [[-10.5, 8.5, 14], [-10.5, 0.6, 5.2]];
 const V_NET = [[7, 8.5, 13.5], [6.5, 0.8, 0.5]];
@@ -81,7 +81,7 @@ function buildCatalog(ctx) {
   const edge = new T.LineSegments(new T.EdgesGeometry(base.geometry), new T.LineBasicMaterial({ color: new T.Color(0x4aa3ff).multiplyScalar(2), toneMapped: false }));
   edge.position.copy(base.position);
   ctx.add(edge);
-  ctx.label('<b>AD katalogi</b><span class="role">tatu.local — DC1 ichidagi baza</span>', [PLAT.x, 0.5, PLAT.z + PLAT.d / 2 + 0.5], 'lbl big');
+  ctx.label('<b>AD katalogi</b><span class="role">tatu.local — DC1 ichidagi baza</span>', [PLAT.x - PLAT.w / 2 + 1.6, 0.4, PLAT.z + PLAT.d / 2 + 0.5], 'lbl big');
 }
 
 function makeOU(ctx, key) {
@@ -99,7 +99,26 @@ function makeOU(ctx, key) {
   g.add(edge);
   g.position.set(o.x, 0, o.z);
   ctx.add(g);
-  const lbl = ctx.label(`<b>OU ${o.name}</b>`, [o.x, 0.45, o.z + o.d / 2 + 0.25], 'lbl');
+  let lbl = null;
+  if (o.z < 3) {
+    // yuqori qatordagi OU nomi — plita ustiga "bo'yalgan" yozuv (CSS yozuvlar bilan to'qnashmaydi)
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 96;
+    const c2 = cv.getContext('2d');
+    c2.font = '700 52px Inter, system-ui, sans-serif';
+    c2.textAlign = 'center'; c2.textBaseline = 'middle';
+    c2.fillStyle = '#ffffff';
+    c2.fillText('OU ' + o.name, 256, 50);
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    const pw = o.w * 0.92, ph = (pw * 96) / 512;
+    const plane = new T.Mesh(new T.PlaneGeometry(pw, ph), new T.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(0, 0.31, o.d / 2 - ph / 2 - 0.08);
+    g.add(plane);
+  } else {
+    lbl = ctx.label(`<b>OU ${o.name}</b>`, [o.x, 0.45, o.z + o.d / 2 + 0.25], 'lbl');
+  }
   ctx.s.ous[key] = { g, lbl };
   return g;
 }
@@ -127,7 +146,7 @@ function makeUser(ctx, login) {
   g.add(body, head);
   g.position.set(x, 0, z);
   ctx.add(g);
-  const lbl = ctx.label(`<b>${login}</b>`, [x, 1.85, z], 'lbl');
+  const lbl = ctx.label(`<b>${login}</b>`, [x, 1.75 + (u.slot % 2) * 0.55, z], 'lbl');
   const rec = { g, mat, lbl, login, top: new T.Vector3(x, 1.55, z) };
   ctx.s.users[login] = rec;
   return rec;
@@ -155,7 +174,7 @@ function makeGroup(ctx, name) {
   g.add(disc, ring);
   g.position.set(gdef.x, 0, gdef.z);
   ctx.add(g);
-  const lbl = ctx.label(`<b>${name}</b><span class="role">${gdef.scope === 'Global' ? 'Global' : 'Domain Local'}</span>`, [gdef.x, 1.15, gdef.z], 'lbl');
+  const lbl = ctx.label(`<b>${name}</b><span class="role">${gdef.scope === 'Global' ? 'Global' : 'Domain Local'}</span>`, [gdef.x, 0.95, gdef.z + 0.3], 'lbl');
   const rec = { g, lbl, top: new T.Vector3(gdef.x, 0.62, gdef.z) };
   ctx.s.groups[name] = rec;
   return rec;
@@ -171,10 +190,10 @@ function makeFolders(ctx) {
     const tab = new T.Mesh(new T.BoxGeometry(0.32, 0.1, 0.1), mat);
     tab.position.set(-0.22, 0.32, 0);
     g.add(back, tab);
-    g.position.set(fs.x + dx, 2.95, fs.z + 0.2);
+    g.position.set(fs.x + dx, 3.9, fs.z + 0.2);
     ctx.add(g);
-    ctx.label(`<b>${name}</b>`, [fs.x + dx, 3.55, fs.z + 0.2], 'lbl');
-    return { g, pt: new T.Vector3(fs.x + dx, 3.15, fs.z + 0.2) };
+    ctx.label(`<b>${name}</b>`, [fs.x + dx * 1.6, 4.55, fs.z + 0.2], 'lbl');
+    return { g, pt: new T.Vector3(fs.x + dx, 4.1, fs.z + 0.2) };
   };
   ctx.s.folders = { buh: mk(-0.75, SH_BUH), lab: mk(0.75, SH_LAB) };
 }
@@ -189,12 +208,8 @@ function addUserRow(ctx, login) {
   ctx.s.uRow[login] = t.size;
   t.add([login, USERS[login].name, OUS[USERS[login].ou].name, 'Enabled'], true, 'ok');
 }
-function setUserRow(ctx, login, status, cls) {
-  const t = usersTable(ctx);
-  const i = ctx.s.uRow[login];
-  t.set(i, [login, USERS[login].name, OUS[USERS[login].ou].name, status]);
-  const tr = document.querySelectorAll('#panel-list .pcard.tbl tbody')[0];
-  void tr; void cls;
+function setUserRow(ctx, login, status) {
+  usersTable(ctx).set(ctx.s.uRow[login], [login, USERS[login].name, OUS[USERS[login].ou].name, status]);
 }
 function setGroupMembers(ctx, name, members) {
   const t = groupsTable(ctx);

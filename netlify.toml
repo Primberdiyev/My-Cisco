@@ -1,0 +1,19 @@
+# Netlify sozlamalari — Tarmoq 3D simulyatori
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Barcha yo'llar index.html ga (sahifa #/a10 kabi hash-havolalar bilan ishlaydi)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
